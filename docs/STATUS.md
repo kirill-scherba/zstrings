@@ -1,21 +1,16 @@
 # zstrings status
 
-Last updated 2026-12-17. Target v0.1.0. Design stage.
+2026-12-17. Working v0.1.0 prototype. No release yet.
 
-## Confirmed
+## Verified on Linux x86-64 with Zig 0.17.1
 
-- The repository README describes the planned CLI, examples, scanning rules, and roadmap.
-- The AnyText collection supports reading and writing Markdown in the repository. A previous round trip dropped fenced code blocks.
-- The project memory bank is in docs. No Zig build or test results have been verified in this handoff.
+- Replaced the greeting with a streaming UTF-8 scanner and CLI. Input and output buffers are 16 KiB each. Prefix storage is four bytes per requested code point.
+- zig test src/main.zig passed all three entries, including two scanner tests for split input, malformed bytes, Unicode controls and EOF.
+- Built an executable via shell. Checked stdin, explicit dash, file input, empty input, minimum length, invalid arguments and missing files. A four-byte camel starting at byte offset 16383 survived a buffer boundary in a run over one million bytes long. Output matched byte for byte including the added newline.
+- AnyText Dev MCP shell works. The previous build setting used an invalid flag. Use zig build-exe src/main.zig -fno-emit-bin for compile checks.
+
+- sh tests/cli.sh passed on Linux. The script builds a temporary executable and checks stdout, stderr, exit behavior, UTF-8 boundaries and the $30 regression case.
 
 ## Next task
 
-Inspect the working tree for concurrent changes and record the Zig version available to the team. Implement the streaming UTF-8 scanner with in-memory tests, then connect it to file input and stdin. The current AnyText connection does not expose a build command. Record local or CI test results when available.
-
-## Acceptance checks still pending
-
-- With OK, a NUL byte, and Hello, world! at EOF, the default emits only the second string. With -n 2 both strings appear on separate lines.
-- A four-code-point Cyrillic word passes the default threshold. A three-code-point word fails even when longer than four bytes.
-- Compare a single chunk against every split point and one-byte chunks, including a four-byte character, malformed UTF-8, and a truncated sequence at EOF.
-- Check empty input, repeated delimiters, preserved spaces, and a long run larger than the read buffer.
-- Check identical output from stdin and a file. Verify nonzero status and stderr for invalid MIN and unreadable input.
+Test on Windows and macOS, and review the memory policy for large minimum lengths before release. UTF-16 and offsets remain deferred.

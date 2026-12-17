@@ -2,19 +2,33 @@
 
 A lightweight Unicode-aware string extractor for binary files, written in Zig.
 
-Status: Design stage. The examples below describe the planned command-line interface for v0.1.0.
+Status: v0.1.0 prototype tested on Linux x86-64 with Zig 0.17.1.
+
+## Build and test
+
+```sh
+zig build-exe src/main.zig -femit-bin=zstrings
+zig test src/main.zig
+sh tests/cli.sh  # Requires a POSIX shell and Perl.
+```
+
+Use ./zstrings to run the local executable.
 
 ## Example
 
 A binary file may contain readable text between control bytes. This example feeds two strings to zstrings through standard input. The first is too short to pass the default four-character minimum.
 
-Example command: printf 'OK\000Hello, world!\000' | zstrings
+```sh
+printf 'OK\000Hello, world!\000' | ./zstrings
+```
 
 Expected output: one line containing Hello, world!
 
 Lower the minimum to include both strings:
 
-Example command: printf 'OK\000Hello, world!\000' | zstrings -n 2
+```sh
+printf 'OK\000Hello, world!\000' | ./zstrings -n 2
+```
 
 Expected output: OK on the first line and Hello, world! on the second.
 

@@ -8,7 +8,7 @@ Control code points U+0000 through U+001F and U+007F through U+009F end a run. I
 
 Write one qualifying run per line to stdout. Report errors to stderr in English. No matches is success. Invalid arguments and I/O failures require a nonzero exit status.
 
-## Proposed streaming implementation
+## Streaming implementation
 
 The CLI opens the input and supplies byte chunks to a scanner. The scanner accepts a writer and exposes feed and finish operations. This separation lets tests vary chunk boundaries without involving the filesystem.
 
@@ -17,7 +17,7 @@ The CLI opens the input and supplies byte chunks to a scanner. The scanner accep
 - At a delimiter, append a newline only for a run already emitted. Discard shorter candidates and reset.
 - At EOF, treat any incomplete sequence as invalid and finish the last run exactly once.
 
-Memory grows with MIN and the I/O buffers, independently of file size and run length. Guard size calculations against overflow and handle allocation failure. The upper limit for MIN remains open.
+Memory grows with MIN and the I/O buffers, independently of file size and run length. Guard size calculations against overflow and handle allocation failure. The CLI rejects values above maxInt(usize) divided by four. The prefix allocation also depends on available memory.
 
 ## Deferred features
 
