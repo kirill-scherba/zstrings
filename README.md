@@ -55,3 +55,5 @@ The result must be independent of read buffer size. A valid UTF-8 sequence can s
 - v0.2.0 — UTF-16LE and UTF-16BE, byte offsets from the start of the input.
 - v0.3.0 — JSON Lines output and filtering.
 - Later — AnyText integration and a C ABI for use from Go.
+
+See [benchmark results and reproduction steps](bench/README.md).

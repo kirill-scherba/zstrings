@@ -11,6 +11,8 @@
 
 - sh tests/cli.sh passed on Linux. The script builds a temporary executable and checks stdout, stderr, exit behavior, UTF-8 boundaries and the $30 regression case.
 
+- bench/run.sh passed on Linux. Go and Zig output matched byte for byte on four inputs. See bench/README.md for results and limitations.
+
 ## Next task
 
 Test on Windows and macOS, and review the memory policy for large minimum lengths before release. UTF-16 and offsets remain deferred.
