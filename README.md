@@ -1,5 +1,7 @@
 # zstrings
 
+![Baron the camel spots $30 on a reel of binary data](docs/zstrings-banner.webp)
+
 A lightweight Unicode-aware string extractor for binary files, written in Zig.
 
 Status: v0.1.0 prototype tested on Linux x86-64 with Zig 0.17.1.
