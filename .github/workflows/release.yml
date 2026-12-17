@@ -1,0 +1,60 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Zig 0.17.1
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz -o zig.tar.xz
+          echo '3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  zig.tar.xz' | sha256sum -c -
+          tar xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
+      - name: Test
+        run: |
+          zig test src/main.zig
+          sh tests/cli.sh
+      - name: Package and smoke test
+        run: |
+          bash scripts/package.sh
+          cd dist
+          sha256sum -c SHA256SUMS
+          tar xzf zstrings-x86_64-linux.tar.gz -C "$RUNNER_TEMP"
+          test "$(printf 'OK\000Привет' | "$RUNNER_TEMP/zstrings")" = 'Привет'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zstrings
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: zstrings
+          path: dist
+      - name: Publish archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes ./*

@@ -6,6 +6,37 @@ A lightweight Unicode-aware string extractor for binary files, written in Zig.
 
 Status: v0.1.0 prototype tested on Linux x86-64 with Zig 0.17.1.
 
+## Install
+
+Download the archive for your system and SHA256SUMS from the same
+[GitHub release](https://github.com/kirill-scherba/zstrings/releases).
+Binaries become available after the first successful version tag build.
+Zig is only needed to build from source.
+
+- Linux: x86_64 or aarch64 (ARM64).
+- macOS: x86_64 (Intel) or aarch64 (Apple Silicon). Builds are not notarized.
+- Windows x64: compare the archive hash from PowerShell's Get-FileHash with SHA256SUMS, extract the ZIP, and run .\zstrings.exe from PowerShell.
+
+On Linux x86-64, run the following in the download directory:
+
+```sh
+archive=zstrings-x86_64-linux.tar.gz
+grep "  $archive$" SHA256SUMS | sha256sum -c - &&
+  tar xzf "$archive" &&
+  install -Dm755 zstrings "$HOME/.local/bin/zstrings"
+```
+
+On macOS, use the matching archive, verify with `shasum -a 256`, extract it,
+and copy zstrings to a directory on your PATH. Add ~/.local/bin to PATH if needed.
+
+## Automated builds
+
+GitHub Actions tests and packages pushes to main, pull requests and manual runs.
+Download the zstrings artifact from a successful run for a preview.
+Pushing a tag like v0.1.0 also publishes the five archives and SHA256SUMS to Releases.
+To reproduce packaging on Linux with Zig 0.17.1, Bash, tar, zip and sha256sum,
+run `bash scripts/package.sh`. Output goes to dist/ by default.
+
 ## Build and test
 
 ```sh

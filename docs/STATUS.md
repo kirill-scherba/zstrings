@@ -16,3 +16,9 @@
 ## Next task
 
 Test on Windows and macOS, and review the memory policy for large minimum lengths before release. UTF-16 and offsets remain deferred.
+
+## 2026-12-18 packaging
+
+- Added GitHub Actions preview builds and release publishing on vMAJOR.MINOR.PATCH tag pushes.
+- Linux unit and CLI checks passed. Cross-built all five archives, checked SHA256SUMS and extracted the archives (ZIP integrity tested). Ran the Linux x86-64 binary against UTF-8 input at the default minimum and -n 3.
+- Pending: first GitHub Actions run and native execution on the other four targets. No tag created.
